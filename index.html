@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-en="IT Asset Management" data-ar="إدارة أصول تقنية المعلومات">IT Asset Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Poppins:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for Colors and RTL adjustments */
+        :root {
+            --primary-color: #2C3E50; /* Dark Blue Gray */
+            --accent-color: #1ABC9C; /* Turquoise */
+            --light-bg: #ECF0F1; /* Light Gray */
+            --dark-text: #34495E; /* Darker Blue Gray */
+            --border-color: #BDC3C7; /* Gray border */
+            --button-hover-bg: #16A085; /* Darker Turquoise */
+            --delete-color: #E74C3C; /* Red */
+            --update-color: #F39C12; /* Orange */
+
+            /* RTL Variables */
+            --text-align-start: left;
+            --text-align-end: right;
+            --direction: ltr;
+            --table-text-align: left; /* Align table content left by default */
+        }
+
+        html[dir="rtl"] {
+            --text-align-start: right;
+            --text-align-end: left;
+            --direction: rtl;
+            --table-text-align: right; /* Align table content right for RTL */
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', 'Noto Kufi Arabic', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-bg);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            direction: var(--direction);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Language Toggle */
+        .lang-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+            min-width: 80px;
+            text-align: center;
+            z-index: 100;
+        }
+        html[dir="rtl"] .lang-toggle {
+            left: 20px;
+            right: auto;
+        }
+        .lang-toggle:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* Asset Form */
+        .asset-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: var(--text-align-start);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="email"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1em;
+            color: var(--dark-text);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            text-align: var(--text-align-start);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.2);
+        }
+
+        .form-buttons {
+            grid-column: 1 / -1; /* Span full width */
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            color: #fff;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+        }
+        .btn-submit:hover {
+            background-color: var(--button-hover-bg);
+            transform: translateY(-2px);
+        }
+
+        .btn-update {
+            background-color: var(--update-color);
+        }
+        .btn-update:hover {
+            background-color: #E67E22;
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background-color: var(--delete-color);
+        }
+        .btn-delete:hover {
+            background-color: #C0392B;
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            background-color: var(--border-color);
+            color: var(--dark-text);
+        }
+        .btn-cancel:hover {
+            background-color: #B0B0B0;
+            transform: translateY(-2px);
+        }
+
+        /* Asset Table */
+        .asset-table-container {
+            margin-top: 40px;
+            overflow-x: auto; /* Enable horizontal scrolling for small screens */
+        }
+
+        .asset-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .asset-table th,
+        .asset-table td {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            text-align: var(--table-text-align); /* Dynamic text alignment */
+        }
+
+        .asset-table th {
+            background-color: var(--primary-color);
+            color: #fff;
+            font-weight: 600;
+            white-space: nowrap; /* Prevent headers from wrapping */
+        }
+
+        .asset-table tbody tr:nth-child(even) {
+            background-color: var(--light-bg);
+        }
+
+        .asset-table tbody tr:hover {
+            background-color: #DDEEEE;
+            cursor: pointer;
+        }
+
+        .asset-table .actions button {
+            padding: 8px 12px;
+            margin: 0 5px;
+            font-size: 0.9em;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 8px 15px;
+            }
+            html[dir="rtl"] .lang-toggle {
+                left: 10px;
+                right: auto;
+            }
+            .asset-form {
+                grid-template-columns: 1fr;
+            }
+            .form-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            .asset-table-container {
+                overflow-x: scroll; /* Ensure table scrolls horizontally */
+            }
+            .asset-table th, .asset-table td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="lang-toggle" id="langToggle" data-en-text="العربية" data-ar-text="English">العربية</button>
+
+    <div class="container">
+        <h1 data-en="DGE IT Asset Management System" data-ar="دائرة التمكين الحكومي-نظام إدارة أصول تقنية المعلومات">DGE IT Asset Management System</h1>
+
+        <form id="assetForm">
+            <h2 data-en="Add/Update Asset" data-ar="إضافة/تحديث أصل">Add/Update Asset</h2>
+            <div class="asset-form">
+                <div class="form-group">
+                    <label for="empNo" data-en="Emp No" data-ar="الرقم الوظيفي">Emp No</label>
+                    <input type="text" id="empNo" required data-en-placeholder="e.g., DGE000" data-ar-placeholder="مثال: DGE000">
+                </div>
+                <div class="form-group">
+                    <label for="hostName" data-en="Host Name" data-ar="اسم المضيف">Host Name</label>
+                    <input type="text" id="hostName" data-en-placeholder="e.g., LPT-EMP001" data-ar-placeholder="مثال: LPT-EMP001">
+                </div>
+                <div class="form-group">
+                    <label for="deviceType" data-en="Device Type" data-ar="نوع الجهاز">Device Type</label>
+                    <select id="deviceType" required>
+                        <option value="" data-en="-- Select Type --" data-ar="-- اختر النوع --">-- Select Type --</option>
+                        <option value="Laptop" data-en="Laptop" data-ar="لابتوب">Laptop</option>
+                        <option value="Microsoft Surface" data-en="Microsoft Surface" data-ar="مايكروسوفت سيرفس">Microsoft Surface</option>
+                        <option value="Desktop" data-en="Desktop" data-ar="كمبيوتر مكتبي">Desktop</option>
+                        <option value="Monitor" data-en="Monitor" data-ar="شاشة">Monitor</option>
+                        <option value="Printer" data-en="Printer" data-ar="طابعة">Printer</option>
+                        <option value="Network Device" data-en="Network Device" data-ar="جهاز شبكة">Network Device</option>
+                        <option value="Server" data-en="Server" data-ar="خادم">Server</option>
+                        <option value="Other" data-en="Other" data-ar="أخرى">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="employeeName" data-en="Employee Name" data-ar="اسم الموظف">Employee Name</label>
+                    <input type="text" id="employeeName" data-en-placeholder="e.g., John Doe" data-ar-placeholder="مثال: محمد علي">
+                </div>
+                <div class="form-group">
+                    <label for="serialNumber" data-en="Serial Number" data-ar="الرقم التسلسلي">Serial Number</label>
+                    <input type="text" id="serialNumber" required data-en-placeholder="Unique serial number" data-ar-placeholder="رقم تسلسلي فريد">
+                </div>
+                <div class="form-group">
+                    <label for="assetTag" data-en="Asset Tag" data-ar="علامة الأصل">Asset Tag</label>
+                    <input type="text" id="assetTag" data-en-placeholder="e.g., IT-001" data-ar-placeholder="مثال: IT-001">
+                </div>
+                <div class="form-group">
+                    <label for="status" data-en="Status" data-ar="الحالة">Status</label>
+                    <select id="status" required>
+                        <option value="" data-en="-- Select Status --" data-ar="-- اختر الحالة --">-- Select Status --</option>
+                        <option value="In Use" data-en="In Use" data-ar="قيد الاستخدام">In Use</option>
+                        <option value="In Storage" data-en="In Storage" data-ar="في المخزن">In Storage</option>
+                        <option value="Under Maintenance" data-en="Under Maintenance" data-ar="تحت الصيانة">Under Maintenance</option>
+                        <option value="Retired" data-en="Retired" data-ar="متقاعد">Retired</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="comments" data-en="Comments" data-ar="ملاحظات">Comments</label>
+                    <textarea id="comments" data-en-placeholder="Any additional notes" data-ar-placeholder="أي ملاحظات إضافية"></textarea>
+                </div>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-submit" id="submitBtn" data-en="Add Asset" data-ar="إضافة أصل">Add Asset</button>
+                <button type="button" class="btn btn-update hidden" id="updateBtn" data-en="Update Asset" data-ar="تحديث الأصل">Update Asset</button>
+                <button type="button" class="btn btn-cancel hidden" id="cancelBtn" data-en="Cancel Update" data-ar="إلغاء التحديث">Cancel Update</button>
+            </div>
+        </form>
+
+        <hr style="margin: 40px 0; border: 0; border-top: 1px dashed var(--border-color);">
+
+        <h2 data-en="Current Assets" data-ar="الأصول الحالية">Current Assets</h2>
+        <div class="asset-table-container">
+            <table class="asset-table">
+                <thead>
+                    <tr>
+                        <th data-en="Emp No" data-ar="الرقم الوظيفي">Emp No</th>
+                        <th data-en="Host Name" data-ar="اسم المضيف">Host Name</th>
+                        <th data-en="Device Type" data-ar="نوع الجهاز">Device Type</th>
+                        <th data-en="Employee Name" data-ar="اسم الموظف">Employee Name</th>
+                        <th data-en="Serial Number" data-ar="الرقم التسلسلي">Serial Number</th>
+                        <th data-en="Asset Tag" data-ar="علامة الأصل">Asset Tag</th>
+                        <th data-en="Status" data-ar="الحالة">Status</th>
+                        <th data-en="Comments" data-ar="ملاحظات">Comments</th>
+                        <th data-en="Actions" data-ar="إجراءات">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="assetList">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'en'; // Default language
+        let editingAssetId = null; // To store the ID of the asset being edited
+
+        const assetForm = document.getElementById('assetForm');
+        const assetListBody = document.getElementById('assetList');
+        const submitBtn = document.getElementById('submitBtn');
+        const updateBtn = document.getElementById('updateBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        // Form fields (corrected ID for Emp No)
+        const empNoInput = document.getElementById('empNo'); // Corrected from deviceNameInput
+        const hostNameInput = document.getElementById('hostName');
+        const deviceTypeSelect = document.getElementById('deviceType');
+        const employeeNameInput = document.getElementById('employeeName');
+        const serialNumberInput = document.getElementById('serialNumber');
+        const assetTagInput = document.getElementById('assetTag');
+        const statusSelect = document.getElementById('status');
+        const commentsTextarea = document.getElementById('comments');
+
+        // --- Language Management ---
+        const updateContent = () => {
+            // Update static text content (h1, h2, labels, buttons)
+            document.querySelectorAll('[data-en], [data-ar]').forEach(el => {
+                if (el.tagName === 'OPTION') {
+                    // Options text is updated based on data attributes
+                    el.textContent = currentLanguage === 'ar' ? (el.dataset.ar || '') : (el.dataset.en || '');
+                } else if (el.tagName === 'BUTTON' && el.id === 'langToggle') {
+                    // The language toggle button's text is handled by data-en-text/data-ar-text
+                    el.textContent = el.dataset[`${currentLanguage}Text`];
+                } else {
+                    el.textContent = currentLanguage === 'ar' ? (el.dataset.ar || '') : (el.dataset.en || '');
+                }
+            });
+
+            // Update input placeholders
+            document.querySelectorAll('input[data-en-placeholder], textarea[data-en-placeholder]').forEach(input => {
+                if (currentLanguage === 'ar' && input.dataset.arPlaceholder) {
+                    input.placeholder = input.dataset.arPlaceholder;
+                } else if (currentLanguage === 'en' && input.dataset.enPlaceholder) {
+                    input.placeholder = input.dataset.enPlaceholder;
+                }
+            });
+            
+            // Update title
+            document.title = document.querySelector('title').dataset[currentLanguage];
+
+            document.documentElement.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLanguage;
+        };
+
+        document.getElementById('langToggle').addEventListener('click', () => {
+            currentLanguage = currentLanguage === 'en' ? 'ar' : 'en';
+            updateContent();
+            renderAssets(); // Re-render assets to update action button texts and row content if it has data attributes
+        });
+
+        // --- Local Storage and Asset Management ---
+
+        // Load assets from localStorage
+        const getAssets = () => {
+            const assets = localStorage.getItem('itAssets');
+            return assets ? JSON.parse(assets) : [];
+        };
+
+        // Save assets to localStorage
+        const saveAssets = (assets) => {
+            localStorage.setItem('itAssets', JSON.stringify(assets));
+        };
+
+        // Generate a unique ID for new assets
+        const generateId = () => {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        };
+
+        // Render assets to the table
+        const renderAssets = () => {
+            assetListBody.innerHTML = ''; // Clear existing rows
+            const assets = getAssets();
+
+            if (assets.length === 0) {
+                const noAssetsRow = document.createElement('tr');
+                // Ensure the colspan matches the number of columns in your table
+                noAssetsRow.innerHTML = `<td colspan="9" style="text-align: center;" data-en="No assets found. Add a new asset using the form above." data-ar="لم يتم العثور على أصول. أضف أصلًا جديدًا باستخدام النموذج أعلاه.">No assets found. Add a new asset using the form above.</td>`;
+                assetListBody.appendChild(noAssetsRow);
+                updateContent(); // Translate this new row
+                return;
+            }
+
+            assets.forEach(asset => {
+                const row = document.createElement('tr');
+                row.dataset.id = asset.id; // Store ID on the row
+
+                // Using textContent for safety and to allow easy translation by JS
+                // Note: For dynamic content like asset details, direct textContent is usually fine.
+                // If you want these to translate, you'd need to store translated values for each asset,
+                // or map them to the translation object if the values themselves are fixed options.
+                // For now, we'll keep the direct values as they are data entered by user.
+                row.innerHTML = `
+                    <td>${asset.empNo}</td>
+                    <td>${asset.hostName}</td>
+                    <td>${currentLanguage === 'ar' ? document.querySelector(`#deviceType option[value='${asset.deviceType}']`)?.dataset.ar || asset.deviceType : asset.deviceType}</td>
+                    <td>${asset.employeeName}</td>
+                    <td>${asset.serialNumber}</td>
+                    <td>${asset.assetTag}</td>
+                    <td>${currentLanguage === 'ar' ? document.querySelector(`#status option[value='${asset.status}']`)?.dataset.ar || asset.status : asset.status}</td>
+                    <td>${asset.comments}</td>
+                    <td class="actions">
+                        <button class="btn btn-update btn-small edit-btn" data-en="Edit" data-ar="تعديل">${currentLanguage === 'en' ? 'Edit' : 'تعديل'}</button>
+                        <button class="btn btn-delete btn-small delete-btn" data-en="Delete" data-ar="حذف">${currentLanguage === 'en' ? 'Delete' : 'حذف'}</button>
+                    </td>
+                `;
+                assetListBody.appendChild(row);
+            });
+        };
+
+        // --- Form Submission / Add Asset ---
+        assetForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Check for duplicate serial number
+            const existingAssets = getAssets();
+            const serialNum = serialNumberInput.value.trim();
+            if (existingAssets.some(asset => asset.serialNumber === serialNum && asset.id !== editingAssetId)) {
+                alert(currentLanguage === 'en' ? 'Asset with this Serial Number already exists!' : 'يوجد أصل بنفس الرقم التسلسلي بالفعل!');
+                return; // Stop submission
+            }
+
+            const newAsset = {
+                id: editingAssetId || generateId(), // Use existing ID if editing, otherwise generate new
+                empNo: empNoInput.value, // Corrected variable
+                hostName: hostNameInput.value,
+                deviceType: deviceTypeSelect.value,
+                employeeName: employeeNameInput.value,
+                serialNumber: serialNumberInput.value,
+                assetTag: assetTagInput.value,
+                status: statusSelect.value,
+                comments: commentsTextarea.value
+            };
+
+            let assets = getAssets();
+            if (editingAssetId) {
+                // Update existing asset
+                const assetIndex = assets.findIndex(asset => asset.id === editingAssetId);
+                if (assetIndex !== -1) {
+                    assets[assetIndex] = newAsset;
+                    alert(currentLanguage === 'en' ? 'Asset updated successfully!' : 'تم تحديث الأصل بنجاح!');
+                }
+            } else {
+                // Add new asset
+                assets.push(newAsset);
+                alert(currentLanguage === 'en' ? 'Asset added successfully!' : 'تم إضافة الأصل بنجاح!');
+            }
+            saveAssets(assets);
+
+            assetForm.reset(); // Clear form
+            editingAssetId = null; // Reset editing state
+            submitBtn.classList.remove('hidden');
+            updateBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            renderAssets(); // Update table
+        });
+
+        // --- Delete / Edit Actions in Table ---
+        assetListBody.addEventListener('click', (e) => {
+            const target = e.target;
+            const row = target.closest('tr');
+            if (!row) return; // Click wasn't on a row or its children
+
+            const assetId = row.dataset.id;
+            let assets = getAssets();
+
+            if (target.classList.contains('delete-btn')) {
+                // Delete Asset
+                if (confirm(currentLanguage === 'en' ? 'Are you sure you want to delete this asset?' : 'هل أنت متأكد أنك تريد حذف هذا الأصل؟')) {
+                    assets = assets.filter(asset => asset.id !== assetId);
+                    saveAssets(assets);
+                    renderAssets();
+                    // If the deleted asset was the one being edited, reset form
+                    if (editingAssetId === assetId) {
+                        assetForm.reset();
+                        editingAssetId = null;
+                        submitBtn.classList.remove('hidden');
+                        updateBtn.classList.add('hidden');
+                        cancelBtn.classList.add('hidden');
+                    }
+                    alert(currentLanguage === 'en' ? 'Asset deleted successfully!' : 'تم حذف الأصل بنجاح!');
+                }
+            } else if (target.classList.contains('edit-btn')) {
+                // Edit Asset - Populate form
+                const assetToEdit = assets.find(asset => asset.id === assetId);
+                if (assetToEdit) {
+                    empNoInput.value = assetToEdit.empNo; // Corrected variable
+                    hostNameInput.value = assetToEdit.hostName;
+                    deviceTypeSelect.value = assetToEdit.deviceType;
+                    employeeNameInput.value = assetToEdit.employeeName;
+                    serialNumberInput.value = assetToEdit.serialNumber;
+                    assetTagInput.value = assetToEdit.assetTag;
+                    statusSelect.value = assetToEdit.status;
+                    commentsTextarea.value = assetToEdit.comments;
+
+                    editingAssetId = assetId; // Store ID for update
+                    submitBtn.classList.add('hidden');
+                    updateBtn.classList.remove('hidden');
+                    cancelBtn.classList.remove('hidden');
+                    alert(currentLanguage === 'en' ? 'Form populated for update.' : 'تم تعبئة النموذج للتحديث.');
+                }
+            }
+        });
+
+        // --- Cancel Update ---
+        cancelBtn.addEventListener('click', () => {
+            assetForm.reset();
+            editingAssetId = null;
+            submitBtn.classList.remove('hidden');
+            updateBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            alert(currentLanguage === 'en' ? 'Update cancelled.' : 'تم إلغاء التحديث.');
+        });
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateContent();
+            renderAssets();
+        });
+    </script>
+</body>
+</html>
